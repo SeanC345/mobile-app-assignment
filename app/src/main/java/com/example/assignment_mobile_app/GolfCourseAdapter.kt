@@ -48,8 +48,14 @@ class GolfCourseAdapter(
 
         val imageUri = course.imageUri
 
-        if (imageUri != null) {
-            holder.courseImage.setImageURI(Uri.parse(imageUri))
+        if (!imageUri.isNullOrBlank()) {
+            try {
+                holder.courseImage.setImageURI(Uri.parse(imageUri))
+            } catch (e: SecurityException) {
+                holder.courseImage.setImageResource(android.R.drawable.ic_menu_gallery)
+            } catch (e: Exception) {
+                holder.courseImage.setImageResource(android.R.drawable.ic_menu_gallery)
+            }
         } else {
             holder.courseImage.setImageResource(android.R.drawable.ic_menu_gallery)
         }

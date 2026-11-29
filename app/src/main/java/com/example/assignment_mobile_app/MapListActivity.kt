@@ -13,6 +13,8 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.config.Configuration
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MapListActivity : AppCompatActivity() {
 
@@ -25,6 +27,21 @@ class MapListActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_map_list)
+
+        val mapLayout = findViewById<android.view.View>(R.id.mapListLayout)
+
+        ViewCompat.setOnApplyWindowInsetsListener(mapLayout) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            view.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
+
+            insets
+        }
 
         // Initialise views
         mapView = findViewById(R.id.mapList)
@@ -112,12 +129,14 @@ class MapListActivity : AppCompatActivity() {
         courseDetails.text =
             "${course.location} • ${course.holes} Holes"
 
-        if (course.imageUri != null) {
-            courseImage.setImageURI(
-                Uri.parse(course.imageUri)
-            )
+        if (!course.imageUri.isNullOrBlank()) {
+            try {
+                courseImage.setImageURI(Uri.parse(course.imageUri))
+            } catch (e: Exception) {
+                courseImage.setImageResource(android.R.drawable.ic_menu_gallery)
+            }
         } else {
-            courseImage.setImageDrawable(null)
+            courseImage.setImageResource(android.R.drawable.ic_menu_gallery)
         }
     }
 
